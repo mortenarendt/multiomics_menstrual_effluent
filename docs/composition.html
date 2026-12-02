@@ -1475,17 +1475,18 @@ FALSE  TRUE
 <span id="cb68-41"><a href="#cb68-41" aria-hidden="true" tabindex="-1"></a>                     <span class="at">breaks =</span> <span class="fu">bind_rows</span>(dflb,bsum16s,bsumITS)<span class="sc">$</span>lb ) <span class="sc">+</span></span>
 <span id="cb68-42"><a href="#cb68-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">'Between Cycles'</span>) <span class="sc">+</span> </span>
 <span id="cb68-43"><a href="#cb68-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">'Between Women'</span>) <span class="sc">+</span> </span>
-<span id="cb68-44"><a href="#cb68-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">zlab</span>(<span class="st">'Within Cycle'</span>) <span class="sc">+</span> </span>
-<span id="cb68-45"><a href="#cb68-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">tern.panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"white"</span>), </span>
-<span id="cb68-46"><a href="#cb68-46" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.panel.grid.major =</span>  <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"black"</span>),</span>
-<span id="cb68-47"><a href="#cb68-47" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.arrow.show =</span> <span class="cn">TRUE</span>, </span>
-<span id="cb68-48"><a href="#cb68-48" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.T =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb68-49"><a href="#cb68-49" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.L =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb68-50"><a href="#cb68-50" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.R =</span> <span class="fu">element_blank</span>(), </span>
-<span id="cb68-51"><a href="#cb68-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">'bottom'</span>) <span class="sc">+</span> </span>
-<span id="cb68-52"><a href="#cb68-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>omics)  </span>
-<span id="cb68-53"><a href="#cb68-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-54"><a href="#cb68-54" aria-hidden="true" tabindex="-1"></a>gSIMPLX_ME</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb68-44"><a href="#cb68-44" aria-hidden="true" tabindex="-1"></a>  <span class="co"># zlab('Within Cycle') + </span></span>
+<span id="cb68-45"><a href="#cb68-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">zlab</span>(<span class="st">'Residual'</span>) <span class="sc">+</span> </span>
+<span id="cb68-46"><a href="#cb68-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">tern.panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"white"</span>), </span>
+<span id="cb68-47"><a href="#cb68-47" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.panel.grid.major =</span>  <span class="fu">element_line</span>(<span class="at">color =</span> <span class="st">"black"</span>),</span>
+<span id="cb68-48"><a href="#cb68-48" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.arrow.show =</span> <span class="cn">TRUE</span>, </span>
+<span id="cb68-49"><a href="#cb68-49" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.T =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb68-50"><a href="#cb68-50" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.L =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb68-51"><a href="#cb68-51" aria-hidden="true" tabindex="-1"></a>        <span class="at">tern.axis.title.R =</span> <span class="fu">element_blank</span>(), </span>
+<span id="cb68-52"><a href="#cb68-52" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">'bottom'</span>) <span class="sc">+</span> </span>
+<span id="cb68-53"><a href="#cb68-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>omics)  </span>
+<span id="cb68-54"><a href="#cb68-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-55"><a href="#cb68-55" aria-hidden="true" tabindex="-1"></a>gSIMPLX_ME</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>

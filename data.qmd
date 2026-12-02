@@ -20,8 +20,24 @@ Raw data can be downloaded from Zenodo following:
 
 Fastq files is available from []()
 
-## Tabular data
+PRJEB130341 ENA portal ID. Unique name (alias): d9b3e207-68db-4005-8337-ac9e351b76b4 
 
+The 16S rRNA gene and ITS amplicon sequencing reads have been deposited in the European Nucleotide Archive (ENA) under study accession PRJEB130341, comprising 316 sequencing runs with accessions ERR18253819–ERR18254134.
+
+Details on sequencing 
+Sequencing platform: P2Solo(PromethION 2 Solo)
+Sequencing divice: PromethION Flow Cell (R10.4.1-M FLO-PRO114)
+Sequencing kit: Ligation sequencing amplicons – Native Barcoding Kit 24 V14 (SQK-NBD114.24)
+MinKNOW software: v24.02.10
+Basecalling Dorado toolkit: 7.3.9
+
+Database: MiMt
+https://mimt.bu.biopolis.pt/
+ 
+An abundance table was generated using the Long Amplicon Consensus Analysis pipeline:
+https://github.com/reillyeo/RubyRed
+ 
+## Tabular data
 
 The metabolomics (of menstrual effluent and plasma) as well as 16s and ITS sequencing data, and metadata is available from this [github repo](https://github.com/mortenarendt/multiomics_menstrual_effluent) in the file MEdata.RData. 
 

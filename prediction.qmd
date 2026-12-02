@@ -618,7 +618,7 @@ for (mth in unique(res$method)){
                      threshold = threshold_val, 
                      method = "Grimshaw")
   
-  # --- 2. Extract the Parameter Estimates ---
+  # Extract the Parameter Estimates 
   sigma <- gpd_fit$estimate[1] %>% as.numeric() # Scale parameter
   xi    <- gpd_fit$estimate[2] %>% as.numeric()  # Shape parameter
   u     <- gpd_fit$threshold %>% as.numeric()     # Threshold value
@@ -681,37 +681,73 @@ table(MLstat$method,MLstat$ncomp)
 
 
 ```{r}
-
 MLstat %>%
   ggplot(data = ., aes(substr(metabolite,1,50),Rsquared, color = method, shape = quality)) + 
   geom_point() + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-
 ```
 
 
 ```{r}
-g_r2 <- MLstat %>% 
+MLstat %>% 
+  left_join(dffdr, by = 'method') %>% 
+  filter(Rsquared>x.y) %>% 
+  group_by(method) %>% 
+  summarize(n())
+```
+
+
+```{r}
+MLstat %>% 
+  filter(category!='unknown') %>% 
+  filter(category!='bin') %>% 
+  group_by(method) %>% 
+  arrange(-Rsquared) %>% 
+  dplyr::select(Interval_name,metabolite, category, rmse0,x,Rsquared) %>% 
+  head(20)
+  
+```
+
+
+```{r}
+dd <- MLstat %>% 
   left_join(dflb, by = 'category') %>%
   filter(!is.na(lb)) %>% 
-  # group_by(lb) %>% 
-  # mutate(category2 = paste(lb, ' (#', n() / 2,')', sep = ''))  %>% 
-  # ungroup %>% 
-  mutate(lb = lb %>% factor(levels = dflb$lb[1:9])) %>% 
+  group_by(lb, method) %>% 
+  summarise(n = n()) %>% 
+  filter(!duplicated(lb)) %>%
+  dplyr::select(lb,n) %>% 
+  arrange(-n) %>% 
+  mutate(lb2 = paste(lb,' (#',n,')', sep = ''))
+dd <- bind_rows(dd[-1,],dd[1,])
+```
+
+
+```{r}
+df_r2 <- MLstat %>% 
+  left_join(dflb, by = 'category') %>%
+  filter(!is.na(lb)) %>% 
+  group_by(lb) %>% 
+  mutate(nn = n()) %>% 
+  ungroup %>% 
+  mutate(lb = lb %>% factor(levels = dd$lb,labels = dd$lb2)) 
+g_r2 <- df_r2 %>% 
   ggplot(data= ., aes(lb,Rsquared, fill = method)) + 
-  geom_boxplot() +
-  # scale_y_reverse() + 
-  geom_point(position = position_dodge(width = 0.75)) + 
-  # geom_hline(data = data.frame(R2cut = c(R2sign_16s,R2sign_ITS), method = c('16s','ITS')), 
-  # aes(yintercept = R2cut, color = method)) + 
-  # geom_point(position = position_dodge(width = 0.8), aes(group = method), size = 1) + 
+  geom_hline(yintercept = 0, color = 'grey40') + 
+  geom_point(position = position_dodge(width = 0.75)) +
+  geom_boxplot(data = df_r2[df_r2$nn>10,]) +
+  geom_point(position = position_dodge(width = 0.75)) +
+  geom_point(data = df_r2 %>% filter(nn<10), position = position_dodge(width = 0.75), aes(color = method), size = 2) + 
   scale_fill_manual(values = colorcodes[1:2], labels = colorcodesnames[1:2]) + 
   scale_color_manual(values = colorcodes[1:2], labels = colorcodesnames[1:2], guide = 'none') + 
-  # scale_x_discrete(breaks = dflb$lb[1:9], values = dflb$lb[1:9]) + 
   theme_bw() + 
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust =  0), 
-        legend.position = 'bottom') + labs(fill = NULL) + 
+        legend.position = 'none') + labs(fill = NULL) + 
   xlab(NULL)
 g_r2
+
+ggsave(filename = 'R2pred_CV.pdf', plot = g_r2, height = 4, width = 7)
+
+  
 ```
 
 
@@ -729,7 +765,46 @@ MLstat %>%
 
 ```
 
-Figure 5A in publication
+```{r}
+beta %>% 
+  left_join(MLstat %>% dplyr::select(rmse0,x,Rsquared, metabolite,method,ncomp), by = c('metabolite','method')) %>% 
+  left_join(dflb, by = 'category') %>%
+  mutate(breg = breg/sdy) %>% 
+  filter(method == '16s') %>% 
+  filter(category!='bin') %>% 
+  filter(str_detect(metabolite,'butyrate') | str_detect(metabolite,'lactate') | str_detect(metabolite,'trimethy') | str_detect(metabolite,'propio')) %>% 
+  filter(!str_detect(metabolite,'iso')) %>% 
+  left_join(phyX@tax_table %>% data.frame() %>% rownames_to_column('OTU') %>% 
+              left_join(bsum16s, by = c('ta2','ta3','ta4','ta5')), by = 'OTU') %>% 
+  group_by(metabolite) %>% 
+  # filter(!duplicated(OTU)) %>% 
+  filter(abs(breg)>0) %>% 
+  group_by(Interval_name,breg>0) %>% 
+  summarise(n = n()) %>% 
+  group_by(Interval_name) %>% 
+  mutate(prc = 100*n / sum(n))
+
+```
+
+
+```{r}
+beta %>% 
+  left_join(MLstat %>% dplyr::select(rmse0,x,Rsquared, metabolite,method,ncomp), by = c('metabolite','method')) %>% 
+  left_join(dflb, by = 'category') %>%
+  mutate(breg = breg/sdy) %>% 
+  filter(method == '16s') %>% 
+  filter(category!='bin') %>% 
+  filter(str_detect(metabolite,'trimethy')) %>% 
+  filter(!str_detect(metabolite,'iso')) %>% 
+  left_join(phyX@tax_table %>% data.frame() %>% rownames_to_column('OTU') %>% 
+              left_join(bsum16s, by = c('ta2','ta3','ta4','ta5')), by = 'OTU') %>% 
+  filter(abs(breg)>0) %>% 
+  arrange(ta6) %>% 
+  dplyr::select(metabolite,breg,ta4:ta7)
+
+```
+
+Figure suppl
 
 ```{r}
 library(gplots)
@@ -789,7 +864,9 @@ g5_all <- ggbeta %>%
   mutate(metabolite = gsub('X2.','2-',x = metabolite)) %>% 
   # filter(!str_detect(metabolite,'unk')) %>% 
   # filter(!str_detect(metabolite,'1_2')) %>% 
-  ggplot(data = ., aes(metabolite,OTU,fill = breg,color = factor(sign(breg)), label = stars)) + 
+  ggplot(data = ., aes(metabolite,OTU,fill = breg,
+                       # color = factor(sign(breg)), 
+                       label = stars)) + 
   geom_tile() + 
   geom_text(color = 'black') + 
   scale_y_discrete(labels = lbs$lb,breaks =lbs$OTU ) +
@@ -817,7 +894,7 @@ g5_sel <- ggbeta %>%
   ggplot(data = ., aes(metabolite,OTU,fill = breg,color = factor(sign(breg)), label = stars)) + 
   geom_tile() + 
   scale_y_discrete(labels = lbs$lb,breaks =lbs$OTU ) +
-  scale_color_manual(values = c('red4',"#FFFFFF00",'blue2'), guide = "none") +
+  # scale_color_manual(values = c('red4',"#FFFFFF00",'blue2'), guide = "none") +
   scale_fill_gradient2(mid = 'white',midpoint = 0) + 
   geom_text(color = 'black') + 
   # scale_color_manual(values = alpha(c('white','black'))) + #,c(0,1))) + 
@@ -832,6 +909,7 @@ g5_sel <- ggbeta %>%
 
 ```{r, fig.width=6, fig.height=25}
 g5_all
+ggsave('betaall.pdf', plot = g5_all, height = 30, width = 10)
 ```
 
 ### Coefficients - selected
@@ -840,4 +918,5 @@ Figure 5B in publication
 
 ```{r, fig.width=4, fig.height=25}
 g5_sel
+ggsave('betasel.pdf', plot = g5_sel, height = 30, width = 5)
 ```

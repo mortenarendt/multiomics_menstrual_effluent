@@ -904,7 +904,8 @@ gSIMPLX_ME <- dfSIMPLEX %>%
                      breaks = bind_rows(dflb,bsum16s,bsumITS)$lb ) +
   xlab('Between Cycles') + 
   ylab('Between Women') + 
-  zlab('Within Cycle') + 
+  # zlab('Within Cycle') + 
+  zlab('Residual') + 
   theme(tern.panel.background = element_rect(fill = "white"), 
         tern.panel.grid.major =  element_line(color = "black"),
         tern.axis.arrow.show = TRUE, 

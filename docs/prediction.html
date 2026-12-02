@@ -866,7 +866,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">threshold =</span> threshold_val, </span>
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>                     <span class="at">method =</span> <span class="st">"Grimshaw"</span>)</span>
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># --- 2. Extract the Parameter Estimates ---</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Extract the Parameter Estimates </span></span>
 <span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  sigma <span class="ot">&lt;-</span> gpd_fit<span class="sc">$</span>estimate[<span class="dv">1</span>] <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>() <span class="co"># Scale parameter</span></span>
 <span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  xi    <span class="ot">&lt;-</span> gpd_fit<span class="sc">$</span>estimate[<span class="dv">2</span>] <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>()  <span class="co"># Shape parameter</span></span>
 <span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  u     <span class="ot">&lt;-</span> gpd_fit<span class="sc">$</span>threshold <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>()     <span class="co"># Threshold value</span></span>
@@ -959,43 +959,116 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>g_r2 <span class="ot">&lt;-</span> MLstat <span class="sc">%&gt;%</span> </span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(lb)) <span class="sc">%&gt;%</span> </span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># group_by(lb) %&gt;% </span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># mutate(category2 = paste(lb, ' (#', n() / 2,')', sep = ''))  %&gt;% </span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ungroup %&gt;% </span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lb =</span> lb <span class="sc">%&gt;%</span> <span class="fu">factor</span>(<span class="at">levels =</span> dflb<span class="sc">$</span>lb[<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>])) <span class="sc">%&gt;%</span> </span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data=</span> ., <span class="fu">aes</span>(lb,Rsquared, <span class="at">fill =</span> method)) <span class="sc">+</span> </span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># scale_y_reverse() + </span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.75</span>)) <span class="sc">+</span> </span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># geom_hline(data = data.frame(R2cut = c(R2sign_16s,R2sign_ITS), method = c('16s','ITS')), </span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># aes(yintercept = R2cut, color = method)) + </span></span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># geom_point(position = position_dodge(width = 0.8), aes(group = method), size = 1) + </span></span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> colorcodes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">labels =</span> colorcodesnames[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">+</span> </span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> colorcodes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">labels =</span> colorcodesnames[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">guide =</span> <span class="st">'none'</span>) <span class="sc">+</span> </span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># scale_x_discrete(breaks = dflb$lb[1:9], values = dflb$lb[1:9]) + </span></span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> </span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span>  <span class="dv">0</span>), </span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">'bottom'</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span> </span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>)</span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>g_r2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dffdr, <span class="at">by =</span> <span class="st">'method'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Rsquared<span class="sc">&gt;</span>x.y) <span class="sc">%&gt;%</span> </span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(method) <span class="sc">%&gt;%</span> </span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="prediction_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  method `n()`
+  &lt;chr&gt;  &lt;int&gt;
+1 16s       86
+2 ITS        8</code></pre>
 </div>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Rsquared)) <span class="sc">%&gt;%</span> </span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(<span class="fu">rank</span>(Rsquared) <span class="sc">~</span> method  <span class="sc">+</span> category ,<span class="at">data =</span> .) <span class="sc">%&gt;%</span> anova <span class="sc">%&gt;%</span> tidy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(category<span class="sc">!=</span><span class="st">'unknown'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(category<span class="sc">!=</span><span class="st">'bin'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(method) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="sc">-</span>Rsquared) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Interval_name,metabolite, category, rmse0,x,Rsquared) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 20 × 7
+# Groups:   method [1]
+   method Interval_name            metabolite      category rmse0     x Rsquared
+   &lt;chr&gt;  &lt;chr&gt;                    &lt;chr&gt;           &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
+ 1 16s    propionate 1_1           propionate      fatty a… 2.98  1.76     0.650
+ 2 16s    propionate 1_3           propionate      fatty a… 2.98  1.76     0.650
+ 3 16s    propionate 1_4           propionate      fatty a… 2.98  1.76     0.650
+ 4 16s    butyrate 1               butyrate        fatty a… 2.38  1.56     0.572
+ 5 16s    butyrate 2               butyrate        fatty a… 2.38  1.56     0.572
+ 6 16s    butyrate 4_1             butyrate        fatty a… 2.38  1.56     0.572
+ 7 16s    butyrate 4_2             butyrate        fatty a… 2.38  1.56     0.572
+ 8 16s    lactate 1                lactate         organic… 2.13  1.54     0.475
+ 9 16s    lactate 2                lactate         organic… 2.13  1.54     0.475
+10 16s    trimethylamine           trimethylamine  amines   3.10  2.29     0.453
+11 16s    2-hydroxyisovaleric acid 2-hydroxyisova… organic… 1.35  1.10     0.336
+12 16s    gamma-aminobutyric acid  gamma-aminobut… amino a… 1.42  1.18     0.313
+13 16s    lysine                   lysine          amino a… 1.78  1.50     0.289
+14 16s    isobutyrate              isobutyrate     fatty a… 0.966 0.815    0.289
+15 16s    creatinine               creatinine      amino a… 0.627 0.530    0.288
+16 16s    creatine 1               creatine        amino a… 0.533 0.459    0.260
+17 16s    creatine 2               creatine        amino a… 0.533 0.459    0.260
+18 16s    ethanol                  ethanol         alcohols 1.91  1.65     0.259
+19 16s    dimethylamine            dimethylamine   amino a… 0.702 0.614    0.236
+20 16s    succinate                succinate       organic… 2.37  2.08     0.231</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(lb)) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(lb, method) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">duplicated</span>(lb)) <span class="sc">%&gt;%</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(lb,n) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="sc">-</span>n) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lb2 =</span> <span class="fu">paste</span>(lb,<span class="st">' (#'</span>,n,<span class="st">')'</span>, <span class="at">sep =</span> <span class="st">''</span>))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(dd[<span class="sc">-</span><span class="dv">1</span>,],dd[<span class="dv">1</span>,])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df_r2 <span class="ot">&lt;-</span> MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(lb)) <span class="sc">%&gt;%</span> </span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(lb) <span class="sc">%&gt;%</span> </span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nn =</span> <span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  ungroup <span class="sc">%&gt;%</span> </span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lb =</span> lb <span class="sc">%&gt;%</span> <span class="fu">factor</span>(<span class="at">levels =</span> dd<span class="sc">$</span>lb,<span class="at">labels =</span> dd<span class="sc">$</span>lb2)) </span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>g_r2 <span class="ot">&lt;-</span> df_r2 <span class="sc">%&gt;%</span> </span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data=</span> ., <span class="fu">aes</span>(lb,Rsquared, <span class="at">fill =</span> method)) <span class="sc">+</span> </span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">'grey40'</span>) <span class="sc">+</span> </span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.75</span>)) <span class="sc">+</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">data =</span> df_r2[df_r2<span class="sc">$</span>nn<span class="sc">&gt;</span><span class="dv">10</span>,]) <span class="sc">+</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.75</span>)) <span class="sc">+</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> df_r2 <span class="sc">%&gt;%</span> <span class="fu">filter</span>(nn<span class="sc">&lt;</span><span class="dv">10</span>), <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.75</span>), <span class="fu">aes</span>(<span class="at">color =</span> method), <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span> </span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> colorcodes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">labels =</span> colorcodesnames[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">+</span> </span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> colorcodes[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">labels =</span> colorcodesnames[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">guide =</span> <span class="st">'none'</span>) <span class="sc">+</span> </span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> </span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span>  <span class="dv">0</span>), </span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.position =</span> <span class="st">'none'</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span> </span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>g_r2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="prediction_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">'R2pred_CV.pdf'</span>, <span class="at">plot =</span> g_r2, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">width =</span> <span class="dv">7</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Rsquared)) <span class="sc">%&gt;%</span> </span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(<span class="fu">rank</span>(Rsquared) <span class="sc">~</span> method  <span class="sc">+</span> category ,<span class="at">data =</span> .) <span class="sc">%&gt;%</span> anova <span class="sc">%&gt;%</span> tidy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 6
@@ -1007,12 +1080,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Rsquared)) <span class="sc">%&gt;%</span> </span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(method) <span class="sc">%&gt;%</span> </span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">R2med =</span> <span class="fu">median</span>(Rsquared), </span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">q1 =</span> <span class="fu">quantile</span>(Rsquared,<span class="fl">0.25</span>),</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">q3 =</span> <span class="fu">quantile</span>(Rsquared,<span class="fl">0.75</span>)) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>MLstat <span class="sc">%&gt;%</span> </span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Rsquared)) <span class="sc">%&gt;%</span> </span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(method) <span class="sc">%&gt;%</span> </span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">R2med =</span> <span class="fu">median</span>(Rsquared), </span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">q1 =</span> <span class="fu">quantile</span>(Rsquared,<span class="fl">0.25</span>),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">q3 =</span> <span class="fu">quantile</span>(Rsquared,<span class="fl">0.75</span>)) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
@@ -1022,103 +1095,323 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 2 ITS    -0.00770 -0.0359 0.00967</code></pre>
 </div>
 </div>
-<p>Figure 5A in publication</p>
 <div class="cell">
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gplots)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>ggbeta <span class="ot">&lt;-</span> beta <span class="sc">%&gt;%</span> </span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(MLstat <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(rmse0,x,Rsquared, metabolite,method,ncomp), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'metabolite'</span>,<span class="st">'method'</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">breg =</span> breg<span class="sc">/</span>sdy) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(method <span class="sc">==</span> <span class="st">'16s'</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Rsquared<span class="sc">&gt;</span><span class="fl">0.45</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(tb_lmer2 <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(OTU,met,estimate<span class="sc">:</span>pvcut), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'OTU'</span>,<span class="st">'metabolite'</span> <span class="ot">=</span> <span class="st">'met'</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(metabolite) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nn =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nn<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nn2 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nn2<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(phyX<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span> <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span> <span class="fu">rownames_to_column</span>(<span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>              <span class="fu">left_join</span>(bsum16s, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'ta2'</span>,<span class="st">'ta3'</span>,<span class="st">'ta4'</span>,<span class="st">'ta5'</span>)), <span class="at">by =</span> <span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>  ungroup <span class="sc">%&gt;%</span> </span>
-<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">taxall =</span> <span class="fu">paste</span>(ta2,ta3,ta4,ta5, <span class="at">sep =</span> <span class="st">''</span>) <span class="sc">%&gt;%</span> <span class="fu">factor</span>() <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>(),</span>
-<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">OTU =</span> OTU <span class="sc">%&gt;%</span> <span class="fu">fct_reorder</span>(taxall)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">stars =</span> gtools<span class="sc">::</span><span class="fu">stars.pval</span>(qval)) </span>
-<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>lbs <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
-<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">lb =</span> ta5[<span class="dv">1</span>], </span>
-<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb4 =</span> ta4[<span class="dv">1</span>], </span>
-<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb3 =</span> ta3[<span class="dv">1</span>], </span>
-<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb2 =</span> ta2[<span class="dv">1</span>], </span>
-<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(lb)</span>
-<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) find lowest level of id, 2) remove F__</span></span>
-<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">which</span>(<span class="fu">nchar</span>(lbs<span class="sc">$</span>lb)<span class="sc">&lt;</span><span class="dv">4</span>)){</span>
-<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>  id <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">nchar</span>(lbs[i,])<span class="sc">&gt;</span><span class="dv">4</span>)[<span class="dv">1</span>]</span>
-<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(id)) {</span>
-<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a>    lbs<span class="sc">$</span>lb[i] <span class="ot">&lt;-</span> <span class="st">'unassigned'</span></span>
-<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span> {</span>
-<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># print(as.character(lbs[i,id]))</span></span>
-<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a>    lbs<span class="sc">$</span>lb[i] <span class="ot">&lt;-</span> <span class="fu">as.character</span>(lbs[i,id])</span>
-<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-44"><a href="#cb23-44" aria-hidden="true" tabindex="-1"></a>lbs <span class="ot">&lt;-</span> lbs <span class="sc">%&gt;%</span> </span>
-<span id="cb23-45"><a href="#cb23-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lb =</span> lb <span class="sc">%&gt;%</span> </span>
-<span id="cb23-46"><a href="#cb23-46" aria-hidden="true" tabindex="-1"></a>           <span class="fu">gsub</span>(<span class="st">'F__'</span>,<span class="st">''</span>,<span class="at">x =</span> .) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-47"><a href="#cb23-47" aria-hidden="true" tabindex="-1"></a>           <span class="fu">gsub</span>(<span class="st">'__'</span>,<span class="st">'-'</span>,<span class="at">x =</span> .))</span>
-<span id="cb23-48"><a href="#cb23-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-49"><a href="#cb23-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-50"><a href="#cb23-50" aria-hidden="true" tabindex="-1"></a>g5_all <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
-<span id="cb23-51"><a href="#cb23-51" aria-hidden="true" tabindex="-1"></a>  <span class="co"># remove bin from mtb label</span></span>
-<span id="cb23-52"><a href="#cb23-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'bin.'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-53"><a href="#cb23-53" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter of only bins / unk</span></span>
-<span id="cb23-54"><a href="#cb23-54" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(nchar(metabolite)&gt;6) %&gt;% </span></span>
-<span id="cb23-55"><a href="#cb23-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'X2.'</span>,<span class="st">'2-'</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-56"><a href="#cb23-56" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'unk')) %&gt;% </span></span>
-<span id="cb23-57"><a href="#cb23-57" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'1_2')) %&gt;% </span></span>
-<span id="cb23-58"><a href="#cb23-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data =</span> ., <span class="fu">aes</span>(metabolite,OTU,<span class="at">fill =</span> breg,<span class="at">color =</span> <span class="fu">factor</span>(<span class="fu">sign</span>(breg)), <span class="at">label =</span> stars)) <span class="sc">+</span> </span>
-<span id="cb23-59"><a href="#cb23-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
-<span id="cb23-60"><a href="#cb23-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">color =</span> <span class="st">'black'</span>) <span class="sc">+</span> </span>
-<span id="cb23-61"><a href="#cb23-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> lbs<span class="sc">$</span>lb,<span class="at">breaks =</span>lbs<span class="sc">$</span>OTU ) <span class="sc">+</span></span>
-<span id="cb23-62"><a href="#cb23-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">mid =</span> <span class="st">'white'</span>,<span class="at">midpoint =</span> <span class="dv">0</span>) <span class="sc">+</span> </span>
-<span id="cb23-63"><a href="#cb23-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">'red4'</span>,<span class="st">"#FFFFFF00"</span>,<span class="st">'blue2'</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb23-64"><a href="#cb23-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span> </span>
-<span id="cb23-65"><a href="#cb23-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'top'</span>, <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span> <span class="fl">0.5</span>)) <span class="sc">+</span> </span>
-<span id="cb23-66"><a href="#cb23-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="cn">NULL</span>)</span>
-<span id="cb23-67"><a href="#cb23-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-68"><a href="#cb23-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-69"><a href="#cb23-69" aria-hidden="true" tabindex="-1"></a>g5_sel <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
-<span id="cb23-70"><a href="#cb23-70" aria-hidden="true" tabindex="-1"></a>  <span class="co"># remove bin from mtb label</span></span>
-<span id="cb23-71"><a href="#cb23-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'bin-'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-72"><a href="#cb23-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'1_2'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite) <span class="sc">%&gt;%</span> <span class="fu">trimws</span>()) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-73"><a href="#cb23-73" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter of only bins / unk</span></span>
-<span id="cb23-74"><a href="#cb23-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">nchar</span>(metabolite)<span class="sc">&gt;</span><span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb23-75"><a href="#cb23-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(metabolite,<span class="st">'unk'</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb23-76"><a href="#cb23-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-77"><a href="#cb23-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nactive =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg))) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-78"><a href="#cb23-78" aria-hidden="true" tabindex="-1"></a>  ungroup <span class="sc">%&gt;%</span> </span>
-<span id="cb23-79"><a href="#cb23-79" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nactive<span class="sc">&gt;</span><span class="fl">0.0001</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-80"><a href="#cb23-80" aria-hidden="true" tabindex="-1"></a>  <span class="co"># group_by(metabolite) %&gt;%</span></span>
-<span id="cb23-81"><a href="#cb23-81" aria-hidden="true" tabindex="-1"></a>  <span class="co"># mutate(breg = breg / max(abs(breg))) %&gt;% </span></span>
-<span id="cb23-82"><a href="#cb23-82" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'1_2')) %&gt;%</span></span>
-<span id="cb23-83"><a href="#cb23-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data =</span> ., <span class="fu">aes</span>(metabolite,OTU,<span class="at">fill =</span> breg,<span class="at">color =</span> <span class="fu">factor</span>(<span class="fu">sign</span>(breg)), <span class="at">label =</span> stars)) <span class="sc">+</span> </span>
-<span id="cb23-84"><a href="#cb23-84" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
-<span id="cb23-85"><a href="#cb23-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> lbs<span class="sc">$</span>lb,<span class="at">breaks =</span>lbs<span class="sc">$</span>OTU ) <span class="sc">+</span></span>
-<span id="cb23-86"><a href="#cb23-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">'red4'</span>,<span class="st">"#FFFFFF00"</span>,<span class="st">'blue2'</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb23-87"><a href="#cb23-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">mid =</span> <span class="st">'white'</span>,<span class="at">midpoint =</span> <span class="dv">0</span>) <span class="sc">+</span> </span>
-<span id="cb23-88"><a href="#cb23-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">color =</span> <span class="st">'black'</span>) <span class="sc">+</span> </span>
-<span id="cb23-89"><a href="#cb23-89" aria-hidden="true" tabindex="-1"></a>  <span class="co"># scale_color_manual(values = alpha(c('white','black'))) + #,c(0,1))) + </span></span>
-<span id="cb23-90"><a href="#cb23-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span> </span>
-<span id="cb23-91"><a href="#cb23-91" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'top'</span>, <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span> <span class="fl">0.5</span>)) <span class="sc">+</span> </span>
-<span id="cb23-92"><a href="#cb23-92" aria-hidden="true" tabindex="-1"></a>  <span class="co"># guides(color = guide_legend(NULL))+</span></span>
-<span id="cb23-93"><a href="#cb23-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>beta <span class="sc">%&gt;%</span> </span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(MLstat <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(rmse0,x,Rsquared, metabolite,method,ncomp), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'metabolite'</span>,<span class="st">'method'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">breg =</span> breg<span class="sc">/</span>sdy) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(method <span class="sc">==</span> <span class="st">'16s'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(category<span class="sc">!=</span><span class="st">'bin'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(metabolite,<span class="st">'butyrate'</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(metabolite,<span class="st">'lactate'</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(metabolite,<span class="st">'trimethy'</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(metabolite,<span class="st">'propio'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(metabolite,<span class="st">'iso'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(phyX<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span> <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span> <span class="fu">rownames_to_column</span>(<span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>              <span class="fu">left_join</span>(bsum16s, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'ta2'</span>,<span class="st">'ta3'</span>,<span class="st">'ta4'</span>,<span class="st">'ta5'</span>)), <span class="at">by =</span> <span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(metabolite) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!duplicated(OTU)) %&gt;% </span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Interval_name,breg<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Interval_name) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">prc =</span> <span class="dv">100</span><span class="sc">*</span>n <span class="sc">/</span> <span class="fu">sum</span>(n))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 20 × 4
+# Groups:   Interval_name [10]
+   Interval_name  `breg &gt; 0`     n   prc
+   &lt;chr&gt;          &lt;lgl&gt;      &lt;int&gt; &lt;dbl&gt;
+ 1 butyrate 1     FALSE         64 19.8 
+ 2 butyrate 1     TRUE         260 80.2 
+ 3 butyrate 2     FALSE         64 19.8 
+ 4 butyrate 2     TRUE         260 80.2 
+ 5 butyrate 4_1   FALSE         64 19.8 
+ 6 butyrate 4_1   TRUE         260 80.2 
+ 7 butyrate 4_2   FALSE         64 19.8 
+ 8 butyrate 4_2   TRUE         260 80.2 
+ 9 lactate 1      FALSE        152 65.5 
+10 lactate 1      TRUE          80 34.5 
+11 lactate 2      FALSE        152 65.5 
+12 lactate 2      TRUE          80 34.5 
+13 propionate 1_1 FALSE         12  9.30
+14 propionate 1_1 TRUE         117 90.7 
+15 propionate 1_3 FALSE         12  9.30
+16 propionate 1_3 TRUE         117 90.7 
+17 propionate 1_4 FALSE         12  9.30
+18 propionate 1_4 TRUE         117 90.7 
+19 trimethylamine FALSE          4  8.16
+20 trimethylamine TRUE          45 91.8 </code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>beta <span class="sc">%&gt;%</span> </span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(MLstat <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(rmse0,x,Rsquared, metabolite,method,ncomp), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'metabolite'</span>,<span class="st">'method'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">breg =</span> breg<span class="sc">/</span>sdy) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(method <span class="sc">==</span> <span class="st">'16s'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(category<span class="sc">!=</span><span class="st">'bin'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(metabolite,<span class="st">'trimethy'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(metabolite,<span class="st">'iso'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(phyX<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span> <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span> <span class="fu">rownames_to_column</span>(<span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>              <span class="fu">left_join</span>(bsum16s, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'ta2'</span>,<span class="st">'ta3'</span>,<span class="st">'ta4'</span>,<span class="st">'ta5'</span>)), <span class="at">by =</span> <span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(ta6) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(metabolite,breg,ta4<span class="sc">:</span>ta7)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       metabolite   breg                     ta4                      ta5
+1  trimethylamine  0.026        O__Eubacteriales      F__Oscillospiraceae
+2  trimethylamine  0.023        O__Eubacteriales      F__Oscillospiraceae
+3  trimethylamine  0.029       O__Tissierellales      F__Peptoniphilaceae
+4  trimethylamine  0.017       O__Tissierellales      F__Peptoniphilaceae
+5  trimethylamine  0.018      O__Actinomycetales      F__Actinomycetaceae
+6  trimethylamine  0.022     O__Coriobacteriales          F__Atopobiaceae
+7  trimethylamine  0.024       O__Eggerthellales       F__Eggerthellaceae
+8  trimethylamine  0.023   O__Erysipelotrichales   F__Erysipelotrichaceae
+9  trimethylamine  0.032       O__Veillonellales       F__Veillonellaceae
+10 trimethylamine  0.025     O__Coriobacteriales          F__Atopobiaceae
+11 trimethylamine  0.027     O__Coriobacteriales          F__Atopobiaceae
+12 trimethylamine  0.027    O__Bifidobacteriales    F__Bifidobacteriaceae
+13 trimethylamine  0.026    O__Bifidobacteriales    F__Bifidobacteriaceae
+14 trimethylamine  0.031        O__Bacteroidales        F__Prevotellaceae
+15 trimethylamine  0.024        O__Bacteroidales        F__Prevotellaceae
+16 trimethylamine  0.023        O__Bacteroidales        F__Prevotellaceae
+17 trimethylamine  0.023        O__Bacteroidales        F__Prevotellaceae
+18 trimethylamine -0.026      O__Lactobacillales      F__Lactobacillaceae
+19 trimethylamine -0.019      O__Lactobacillales      F__Lactobacillaceae
+20 trimethylamine  0.024        O__Eubacteriales      F__Oscillospiraceae
+21 trimethylamine  0.023       O__Veillonellales       F__Veillonellaceae
+22 trimethylamine  0.017       O__Veillonellales       F__Veillonellaceae
+23 trimethylamine  0.022       O__Tissierellales      F__Peptoniphilaceae
+24 trimethylamine  0.020      O__Actinomycetales      F__Actinomycetaceae
+25 trimethylamine  0.029       O__Tissierellales      F__Peptoniphilaceae
+26 trimethylamine  0.023       O__Tissierellales      F__Peptoniphilaceae
+27 trimethylamine  0.021       O__Tissierellales      F__Peptoniphilaceae
+28 trimethylamine  0.020 O__Peptostreptococcales F__Peptostreptococcaceae
+29 trimethylamine  0.019 O__Peptostreptococcales F__Peptostreptococcaceae
+30 trimethylamine  0.020        O__Bacteroidales    F__Porphyromonadaceae
+31 trimethylamine  0.019        O__Bacteroidales        F__Prevotellaceae
+32 trimethylamine  0.027        O__Bacteroidales        F__Prevotellaceae
+33 trimethylamine  0.021        O__Bacteroidales        F__Prevotellaceae
+34 trimethylamine  0.022      O__Fusobacteriales      F__Leptotrichiaceae
+35 trimethylamine  0.022      O__Fusobacteriales      F__Leptotrichiaceae
+36 trimethylamine  0.022      O__Fusobacteriales      F__Leptotrichiaceae
+37 trimethylamine -0.024           O__Bacillales     F__Staphylococcaceae
+38 trimethylamine -0.023      O__Lactobacillales      F__Streptococcaceae
+39 trimethylamine  0.020       O__Eggerthellales       F__Eggerthellaceae
+40 trimethylamine  0.025     O__Coriobacteriales          F__Atopobiaceae
+41 trimethylamine  0.016      O__Actinomycetales      F__Actinomycetaceae
+42 trimethylamine  0.027                      __                       __
+43 trimethylamine  0.023        O__Bacteroidales        F__Prevotellaceae
+44 trimethylamine  0.027    O__Bifidobacteriales    F__Bifidobacteriaceae
+45 trimethylamine  0.025                      __                       __
+46 trimethylamine  0.020       O__Tissierellales      F__Peptoniphilaceae
+47 trimethylamine  0.025                      __                       __
+48 trimethylamine  0.025       O__Veillonellales       F__Veillonellaceae
+49 trimethylamine  0.023      O__Fusobacteriales      F__Leptotrichiaceae
+                      ta6
+1       G__Amygdalobacter
+2       G__Amygdalobacter
+3         G__Anaerococcus
+4         G__Anaerococcus
+5      G__Arcanobacterium
+6            G__Atopobium
+7            G__Berryella
+8            G__Bulleidia
+9            G__Dialister
+10         G__Fannyhessea
+11         G__Fannyhessea
+12         G__Gardnerella
+13         G__Gardnerella
+14            G__Hallella
+15          G__Hoylesella
+16          G__Hoylesella
+17          G__Hoylesella
+18       G__Lactobacillus
+19 G__Limosilactobacillus
+20      G__Mageeibacillus
+21         G__Megasphaera
+22         G__Megasphaera
+23          G__Parvimonas
+24        G__Pauljensenia
+25       G__Peptoniphilus
+26       G__Peptoniphilus
+27       G__Peptoniphilus
+28  G__Peptostreptococcus
+29  G__Peptostreptococcus
+30       G__Porphyromonas
+31          G__Prevotella
+32          G__Prevotella
+33          G__Prevotella
+34            G__Sneathia
+35            G__Sneathia
+36            G__Sneathia
+37      G__Staphylococcus
+38       G__Streptococcus
+39                     __
+40                     __
+41                     __
+42                     __
+43                     __
+44                     __
+45                     __
+46                     __
+47                     __
+48                     __
+49                     __
+                                                        ta7
+1                                                        __
+2              S__Amygdalobacter indicium strain UPII 610-J
+3               S__Anaerococcus tetradius strain CCUG 46590
+4                                                        __
+5                                                        __
+6           S__Atopobium massiliense strain Marseille-P4126
+7                                                        __
+8                        S__Bulleidia extructa strain W1219
+9                                                        __
+10                                                       __
+11                         S__Fannyhessea vaginae DSM 15829
+12                                    S__Gardnerella piotii
+13                                                       __
+14                        S__Hallella colorans strain A1336
+15 S__Hoylesella timonensis 4401737 = DSM 22865 = JCM 15640
+16                  S__Hoylesella buccalis strain JCM 12246
+17                                                       __
+18                                                       __
+19                                                       __
+20                S__Mageeibacillus indolicus strain 0009-5
+21                  S__Megasphaera lornae strain UPII 199-6
+22                                                       __
+23                                                       __
+24                S__Pauljensenia hongkongensis strain HKU8
+25                                                       __
+26                               S__Peptoniphilus genitalis
+27            S__Peptoniphilus lacrimalis strain CCUG 31350
+28       S__Peptostreptococcus anaerobius strain NCTC 11460
+29                                                       __
+30                                                       __
+31                      S__Prevotella bivia strain JCM 6331
+32                                                       __
+33                    S__Prevotella disiens strain JCM 6334
+34               S__Sneathia sanguinegens strain CCUG 41628
+35                                    S__Sneathia vaginalis
+36                                                       __
+37                                                       __
+38                                                       __
+39                                                       __
+40                                                       __
+41                                                       __
+42                                                       __
+43                                                       __
+44                                                       __
+45                                                       __
+46                                                       __
+47                                                       __
+48                                                       __
+49                                                       __</code></pre>
+</div>
+</div>
+<p>Figure suppl</p>
+<div class="cell">
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gplots)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>ggbeta <span class="ot">&lt;-</span> beta <span class="sc">%&gt;%</span> </span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(MLstat <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(rmse0,x,Rsquared, metabolite,method,ncomp), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'metabolite'</span>,<span class="st">'method'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dflb, <span class="at">by =</span> <span class="st">'category'</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">breg =</span> breg<span class="sc">/</span>sdy) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(method <span class="sc">==</span> <span class="st">'16s'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Rsquared<span class="sc">&gt;</span><span class="fl">0.45</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(tb_lmer2 <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(OTU,met,estimate<span class="sc">:</span>pvcut), <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'OTU'</span>,<span class="st">'metabolite'</span> <span class="ot">=</span> <span class="st">'met'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(metabolite) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nn =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nn<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nn2 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg)<span class="sc">&gt;</span><span class="dv">0</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nn2<span class="sc">&gt;</span><span class="dv">0</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(phyX<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span> <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span> <span class="fu">rownames_to_column</span>(<span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>              <span class="fu">left_join</span>(bsum16s, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'ta2'</span>,<span class="st">'ta3'</span>,<span class="st">'ta4'</span>,<span class="st">'ta5'</span>)), <span class="at">by =</span> <span class="st">'OTU'</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>  ungroup <span class="sc">%&gt;%</span> </span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">taxall =</span> <span class="fu">paste</span>(ta2,ta3,ta4,ta5, <span class="at">sep =</span> <span class="st">''</span>) <span class="sc">%&gt;%</span> <span class="fu">factor</span>() <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>(),</span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">OTU =</span> OTU <span class="sc">%&gt;%</span> <span class="fu">fct_reorder</span>(taxall)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">stars =</span> gtools<span class="sc">::</span><span class="fu">stars.pval</span>(qval)) </span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a>lbs <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">lb =</span> ta5[<span class="dv">1</span>], </span>
+<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb4 =</span> ta4[<span class="dv">1</span>], </span>
+<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb3 =</span> ta3[<span class="dv">1</span>], </span>
+<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a>                   <span class="at">lb2 =</span> ta2[<span class="dv">1</span>], </span>
+<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(lb)</span>
+<span id="cb33-31"><a href="#cb33-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-32"><a href="#cb33-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) find lowest level of id, 2) remove F__</span></span>
+<span id="cb33-33"><a href="#cb33-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">which</span>(<span class="fu">nchar</span>(lbs<span class="sc">$</span>lb)<span class="sc">&lt;</span><span class="dv">4</span>)){</span>
+<span id="cb33-34"><a href="#cb33-34" aria-hidden="true" tabindex="-1"></a>  id <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">nchar</span>(lbs[i,])<span class="sc">&gt;</span><span class="dv">4</span>)[<span class="dv">1</span>]</span>
+<span id="cb33-35"><a href="#cb33-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(id)) {</span>
+<span id="cb33-36"><a href="#cb33-36" aria-hidden="true" tabindex="-1"></a>    lbs<span class="sc">$</span>lb[i] <span class="ot">&lt;-</span> <span class="st">'unassigned'</span></span>
+<span id="cb33-37"><a href="#cb33-37" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb33-38"><a href="#cb33-38" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span> {</span>
+<span id="cb33-39"><a href="#cb33-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># print(as.character(lbs[i,id]))</span></span>
+<span id="cb33-40"><a href="#cb33-40" aria-hidden="true" tabindex="-1"></a>    lbs<span class="sc">$</span>lb[i] <span class="ot">&lt;-</span> <span class="fu">as.character</span>(lbs[i,id])</span>
+<span id="cb33-41"><a href="#cb33-41" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb33-42"><a href="#cb33-42" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb33-43"><a href="#cb33-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-44"><a href="#cb33-44" aria-hidden="true" tabindex="-1"></a>lbs <span class="ot">&lt;-</span> lbs <span class="sc">%&gt;%</span> </span>
+<span id="cb33-45"><a href="#cb33-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lb =</span> lb <span class="sc">%&gt;%</span> </span>
+<span id="cb33-46"><a href="#cb33-46" aria-hidden="true" tabindex="-1"></a>           <span class="fu">gsub</span>(<span class="st">'F__'</span>,<span class="st">''</span>,<span class="at">x =</span> .) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-47"><a href="#cb33-47" aria-hidden="true" tabindex="-1"></a>           <span class="fu">gsub</span>(<span class="st">'__'</span>,<span class="st">'-'</span>,<span class="at">x =</span> .))</span>
+<span id="cb33-48"><a href="#cb33-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-49"><a href="#cb33-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-50"><a href="#cb33-50" aria-hidden="true" tabindex="-1"></a>g5_all <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
+<span id="cb33-51"><a href="#cb33-51" aria-hidden="true" tabindex="-1"></a>  <span class="co"># remove bin from mtb label</span></span>
+<span id="cb33-52"><a href="#cb33-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'bin.'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-53"><a href="#cb33-53" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter of only bins / unk</span></span>
+<span id="cb33-54"><a href="#cb33-54" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(nchar(metabolite)&gt;6) %&gt;% </span></span>
+<span id="cb33-55"><a href="#cb33-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'X2.'</span>,<span class="st">'2-'</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-56"><a href="#cb33-56" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'unk')) %&gt;% </span></span>
+<span id="cb33-57"><a href="#cb33-57" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'1_2')) %&gt;% </span></span>
+<span id="cb33-58"><a href="#cb33-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data =</span> ., <span class="fu">aes</span>(metabolite,OTU,<span class="at">fill =</span> breg,</span>
+<span id="cb33-59"><a href="#cb33-59" aria-hidden="true" tabindex="-1"></a>                       <span class="co"># color = factor(sign(breg)), </span></span>
+<span id="cb33-60"><a href="#cb33-60" aria-hidden="true" tabindex="-1"></a>                       <span class="at">label =</span> stars)) <span class="sc">+</span> </span>
+<span id="cb33-61"><a href="#cb33-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
+<span id="cb33-62"><a href="#cb33-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">color =</span> <span class="st">'black'</span>) <span class="sc">+</span> </span>
+<span id="cb33-63"><a href="#cb33-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> lbs<span class="sc">$</span>lb,<span class="at">breaks =</span>lbs<span class="sc">$</span>OTU ) <span class="sc">+</span></span>
+<span id="cb33-64"><a href="#cb33-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">mid =</span> <span class="st">'white'</span>,<span class="at">midpoint =</span> <span class="dv">0</span>) <span class="sc">+</span> </span>
+<span id="cb33-65"><a href="#cb33-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">'red4'</span>,<span class="st">"#FFFFFF00"</span>,<span class="st">'blue2'</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb33-66"><a href="#cb33-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span> </span>
+<span id="cb33-67"><a href="#cb33-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'top'</span>, <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span> <span class="fl">0.5</span>)) <span class="sc">+</span> </span>
+<span id="cb33-68"><a href="#cb33-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="cn">NULL</span>)</span>
+<span id="cb33-69"><a href="#cb33-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-70"><a href="#cb33-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-71"><a href="#cb33-71" aria-hidden="true" tabindex="-1"></a>g5_sel <span class="ot">&lt;-</span> ggbeta <span class="sc">%&gt;%</span> </span>
+<span id="cb33-72"><a href="#cb33-72" aria-hidden="true" tabindex="-1"></a>  <span class="co"># remove bin from mtb label</span></span>
+<span id="cb33-73"><a href="#cb33-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'bin-'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite)) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-74"><a href="#cb33-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">metabolite =</span> <span class="fu">gsub</span>(<span class="st">'1_2'</span>,<span class="st">''</span>,<span class="at">x =</span> metabolite) <span class="sc">%&gt;%</span> <span class="fu">trimws</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-75"><a href="#cb33-75" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter of only bins / unk</span></span>
+<span id="cb33-76"><a href="#cb33-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">nchar</span>(metabolite)<span class="sc">&gt;</span><span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb33-77"><a href="#cb33-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">str_detect</span>(metabolite,<span class="st">'unk'</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb33-78"><a href="#cb33-78" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(OTU) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-79"><a href="#cb33-79" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nactive =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(breg))) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-80"><a href="#cb33-80" aria-hidden="true" tabindex="-1"></a>  ungroup <span class="sc">%&gt;%</span> </span>
+<span id="cb33-81"><a href="#cb33-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nactive<span class="sc">&gt;</span><span class="fl">0.0001</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-82"><a href="#cb33-82" aria-hidden="true" tabindex="-1"></a>  <span class="co"># group_by(metabolite) %&gt;%</span></span>
+<span id="cb33-83"><a href="#cb33-83" aria-hidden="true" tabindex="-1"></a>  <span class="co"># mutate(breg = breg / max(abs(breg))) %&gt;% </span></span>
+<span id="cb33-84"><a href="#cb33-84" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(!str_detect(metabolite,'1_2')) %&gt;%</span></span>
+<span id="cb33-85"><a href="#cb33-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">data =</span> ., <span class="fu">aes</span>(metabolite,OTU,<span class="at">fill =</span> breg,<span class="at">color =</span> <span class="fu">factor</span>(<span class="fu">sign</span>(breg)), <span class="at">label =</span> stars)) <span class="sc">+</span> </span>
+<span id="cb33-86"><a href="#cb33-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
+<span id="cb33-87"><a href="#cb33-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> lbs<span class="sc">$</span>lb,<span class="at">breaks =</span>lbs<span class="sc">$</span>OTU ) <span class="sc">+</span></span>
+<span id="cb33-88"><a href="#cb33-88" aria-hidden="true" tabindex="-1"></a>  <span class="co"># scale_color_manual(values = c('red4',"#FFFFFF00",'blue2'), guide = "none") +</span></span>
+<span id="cb33-89"><a href="#cb33-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">mid =</span> <span class="st">'white'</span>,<span class="at">midpoint =</span> <span class="dv">0</span>) <span class="sc">+</span> </span>
+<span id="cb33-90"><a href="#cb33-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">color =</span> <span class="st">'black'</span>) <span class="sc">+</span> </span>
+<span id="cb33-91"><a href="#cb33-91" aria-hidden="true" tabindex="-1"></a>  <span class="co"># scale_color_manual(values = alpha(c('white','black'))) + #,c(0,1))) + </span></span>
+<span id="cb33-92"><a href="#cb33-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span> </span>
+<span id="cb33-93"><a href="#cb33-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'top'</span>, <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">vjust =</span> <span class="fl">0.5</span>)) <span class="sc">+</span> </span>
+<span id="cb33-94"><a href="#cb33-94" aria-hidden="true" tabindex="-1"></a>  <span class="co"># guides(color = guide_legend(NULL))+</span></span>
+<span id="cb33-95"><a href="#cb33-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -1127,15 +1420,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>g5_all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>g5_all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="prediction_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="576"></p>
+<p><img src="prediction_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="576"></p>
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'betaall.pdf'</span>, <span class="at">plot =</span> g5_all, <span class="at">height =</span> <span class="dv">30</span>, <span class="at">width =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 </section>
 <section id="coefficients---selected" class="level3">
@@ -1144,15 +1441,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>g5_sel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>g5_sel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="prediction_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="384"></p>
+<p><img src="prediction_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="384"></p>
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'betasel.pdf'</span>, <span class="at">plot =</span> g5_sel, <span class="at">height =</span> <span class="dv">30</span>, <span class="at">width =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 
 
