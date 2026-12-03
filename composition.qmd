@@ -13,17 +13,32 @@ source('libs_init.R')
 
 ## NMR Metabolomics
 
-Figure 2A in publication
+Number of ME-NMR samples 
 
 ```{r}
-print('ME dimensions')
 MEconc_newlong %>% filter(!is.na(`Sample ID`)) %>% filter(!duplicated(`Sample ID`)) %>% dim
+```
+
+Number of participants with ME-NMR samples 
+
+```{r}
 MEconc_newlong %>%ungroup %>%  filter(!is.na(`Sample ID`)) %>% filter(!duplicated(Participant)) %>% dim
+```
 
-print('PB dimensions')
+Number of PB-NMR samples 
+
+```{r}
 PBconc_new %>% filter(!is.na(Sample)) %>% filter(!duplicated(Sample)) %>% dim
-PBconc_new %>% filter(!is.na(Sample)) %>% filter(!duplicated(Sample)) %>% filter(!duplicated(Participant)) %>% dim
+```
 
+Number of participants with PB-NMR samples 
+
+```{r}
+PBconc_new %>% filter(!is.na(Sample)) %>% filter(!duplicated(Sample)) %>% filter(!duplicated(Participant)) %>% dim
+```
+
+
+```{r}
 df <- bind_rows(
   MEconc_newlong %>% 
     filter(! (str_detect(met,'glycerol') | met == 'ERECTIC' | met=='TSP' | str_detect(met,'PC'))),
@@ -45,8 +60,9 @@ df$lb <- factor(df$lb, levels = dflb$lb[1:9])
 
 ### Composition 
 
-```{r}
+Metabolomics - Figure 2A in publication
 
+```{r}
 df %>% rio::export(file = 'Figure2A1_data.xlsx')
 g_composition <- df %>% 
   ggplot(data= ., aes(x = '', y = mny,fill = lb)) + 
@@ -94,7 +110,6 @@ tbQC %>%
   filter(!is.na(statistic)) %>% 
   ggplot(data = ., aes(p.value)) + geom_histogram() + facet_wrap(~term)
 
-
 tbQC %>%
   group_by(met) %>% 
   mutate(r2res = relSSQ[term=='Residuals']) %>% 
@@ -105,6 +120,7 @@ tbQC %>%
 
 ```
 
+There is enrichment of effect of Sampling time as well as Batch, while minor for Storage time. The data is residualized (on a log scale) towards these three factors.  
 
 ```{r}
 MEconc_newlong <- MEconc_newlong %>% 
@@ -154,10 +170,9 @@ UMI_338Fa   - GTCTCGTGGGCTCGGNNNNNNNNNNNNNNNACWCCTACGGGWGGCAGCAG
 UMI_338Fb   - GTCTCGTGGGCTCGGNNNNNNNNNNNNNNNGACTCCTACGGGAGGCWGCAG
 UMI_1391R   - GTCTCGTGGGCTCGGNNNNNNNNNNNNNNNGACGGGCGGTGTGTRCA
 
+### Sequencing depth
 
-
-
-Sequencing depth
+Summaries
 
 ```{r}
 df_ME <- MEconc_newlong %>% 
@@ -166,8 +181,17 @@ df_ME <- MEconc_newlong %>%
 df_descrip <- phyX@sam_data %>% data.frame()
 
 phyX %>% subset_samples(!is.na(cycle)) %>% sample_sums() %>% summary
+```
 
+Number of ME-16s samples 
+
+```{r}
 phyX@sam_data %>% data.frame %>% filter(!is.na(Sample.ID)) %>% filter(!duplicated(Sample.ID)) %>% dim
+```
+
+Number of participants with ME-16s samples 
+
+```{r}
 phyX@sam_data %>% data.frame %>%  filter(!is.na(Sample.ID)) %>% filter(!duplicated(Participant)) %>% dim
 ```
 
@@ -198,10 +222,9 @@ grare_16s
 ```
 
 
-### Table 
+### Tables 
 
 ```{r}
-
 TAXlv <- c()
 group_vars_list <- list()
 for (i in 1:7){
@@ -247,17 +270,54 @@ fmrt <- list(
   abu = colDef(format = colFormat(percent = TRUE, digits = 1)),
   prevalence = colDef(format = colFormat(percent = TRUE, digits = 1))
 )
+```
 
+#### Kingdom level (top 3)
 
+```{r}
 phyXsummaries[[1]] %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[2]] %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[3]] %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[4]] %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[5]] %>% dplyr::select(-ta1,-ta2) %>%  head %>% reactable(columns = fmrt)
-phyXsummaries[[6]] %>% dplyr::select(-ta1,-ta2,-ta3) %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[7]] %>% dplyr::select(-ta1,-ta2,-ta3,-ta4) %>% head %>% reactable(columns = fmrt)
-phyXsummaries[[8]] %>%  head %>% reactable(columns = fmrt)
+```
 
+#### Phylum level (top 6)
+
+```{r}
+phyXsummaries[[2]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Class level (top 6)
+
+```{r}
+phyXsummaries[[3]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Order level (top 6)
+
+```{r}
+phyXsummaries[[4]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Family level (top 6)
+
+```{r}
+phyXsummaries[[5]] %>% dplyr::select(-ta1,-ta2) %>%  head %>% reactable(columns = fmrt)
+```
+
+#### Genus level (top 6)
+
+```{r}
+phyXsummaries[[6]] %>% dplyr::select(-ta1,-ta2,-ta3) %>% head %>% reactable(columns = fmrt)
+```
+
+#### Species level (top 6)
+
+```{r}
+phyXsummaries[[7]] %>% dplyr::select(-ta1,-ta2,-ta3,-ta4) %>% head %>% reactable(columns = fmrt)
+```
+
+#### ASV level (top 6)
+
+```{r}
+phyXsummaries[[8]] %>%  head %>% reactable(columns = fmrt)
 ```
 
 ### Composition 
@@ -396,7 +456,6 @@ grare_ITS
 ### Table 
 
 ```{r}
-
 TAXlv <- c()
 group_vars_list <- list()
 for (i in 1:7){
@@ -438,16 +497,54 @@ phyITStaX <- phyITS %>%
          taxlevel = txlv) %>% 
   arrange(-abu)
 phyITSsummaries[[8]] <- phyITStaX
+```
 
+#### Kingdom level (top 1)
+
+```{r}
 phyITSsummaries[[1]] %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[2]] %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[3]] %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[4]] %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[5]] %>% dplyr::select(-ta1,-ta2) %>%  head %>% reactable(columns = fmrt)
-phyITSsummaries[[6]] %>% dplyr::select(-ta1,-ta2,-ta3) %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[7]] %>% dplyr::select(-ta1,-ta2,-ta3,-ta4) %>% head %>% reactable(columns = fmrt)
-phyITSsummaries[[8]] %>% head %>% reactable(columns = fmrt)
+```
 
+#### Phylum level (top 3)
+
+```{r}
+phyITSsummaries[[2]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Class level (top 6)
+
+```{r}
+phyITSsummaries[[3]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Order level (top 6)
+
+```{r}
+phyITSsummaries[[4]] %>% head %>% reactable(columns = fmrt)
+```
+
+#### Family level (top 6)
+
+```{r}
+phyITSsummaries[[5]] %>% dplyr::select(-ta1,-ta2) %>%  head %>% reactable(columns = fmrt)
+```
+
+#### Genus level (top 6)
+
+```{r}
+phyITSsummaries[[6]] %>% dplyr::select(-ta1,-ta2,-ta3) %>% head %>% reactable(columns = fmrt)
+```
+
+#### Species level (top 6)
+
+```{r}
+phyITSsummaries[[7]] %>% dplyr::select(-ta1,-ta2,-ta3,-ta4) %>% head %>% reactable(columns = fmrt)
+```
+
+#### OTU level (top 6)
+
+```{r}
+phyITSsummaries[[8]] %>% head %>% reactable(columns = fmrt)
 ```
 
 
@@ -844,9 +941,9 @@ dfplot %>%
 
 ```
 
-## Simplex of variance partitioning
 
-```{r}
+```{r, include=FALSE, eval=FALSE}
+## Simplex of variance partitioning
 mME_pool %>% 
   left_join(mME %>% 
               mutate(omics = 'ME-NMR') %>% 

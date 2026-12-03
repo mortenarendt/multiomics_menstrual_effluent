@@ -12,12 +12,16 @@ rm(list = ls())
 load(file = '~/Dropbox/Bekzod&Isabella/Yongxin/data/tmp_import_dec2025.Rdata') # merged
 rm(list = c('MEconc_newlong_old','PBconc_newlong_old','colorcodes','colorcodesnames','myround2'))
 
+## Kill B2.PB from the ME set it is wrong. 
+
 MEconc_new <- MEconc_new %>% 
-  dplyr::select(`Samples #`,`Sample ID`,`Blood origen`,Batch,Participant:Period,Cycle,`Cycle day`:`Medication during sampling`,TSP:`bin-4`)
+  dplyr::select(`Samples #`,`Sample ID`,`Blood origen`,Batch,Participant:Period,Cycle,`Cycle day`:`Medication during sampling`,TSP:`bin-4`) %>% 
+  filter(`Sample ID`!='B2.PB')
 
 MEconc_newlong <- MEconc_newlong %>% 
   dplyr::select(`Samples #`,`Sample ID`,`Blood origen`,Batch,Participant:Period,Cycle,`Cycle day`:`Medication during sampling`,met,end_ppm:type,y,logy) %>% 
-  mutate(type = 'ME-NMR')
+  mutate(type = 'ME-NMR') %>% 
+  filter(`Sample ID`!='B2.PB')
 
 PBconc_new <- PBconc_new %>% 
   dplyr::select(`Samples #`,Sample,`Blood origen`,Batch,Participant:Period,Cycle,`Cycle day`:`Medication during sampling`, TSP:`bin-tyramine-tyrosine`)

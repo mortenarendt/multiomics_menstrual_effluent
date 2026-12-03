@@ -365,7 +365,8 @@ while (nmiss>0) {
                 '_v2.RData', sep = '')
   save(file = flnm, list = c('i'))
   
-  yy <- MEconc_newlong %>% filter(met==i) %>% filter(!is.na(Participant)) %>% filter(`Blood origen`=='ME') 
+  yy <- MEconc_newlong %>% filter(met==i) %>% 
+    filter(!is.na(Participant)) %>% filter(`Blood origen`=='ME') 
   YY <- Y %>% 
     left_join(yy, by = c('Participant','Period','Cycle.day' = 'Cycle day'))
   
