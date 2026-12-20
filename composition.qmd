@@ -367,7 +367,10 @@ g_composition16s
 
 ```{r, fig.width=14}
 otutb16s <- b %>% left_join(bsum, by = c('ta2','ta3','ta4','ta5')) 
-otutb16s %>% rio::export(file = 'Figure2B1_data.xlsx')
+otutb16s %>% 
+  dplyr::select(Participant,day,cycle,lb,ta1,ta2,ta3,ta4,ta5,OTU, Abundance) %>% 
+  rio::export(file = 'Figure2B_data.xlsx')
+
 participantsort <- otutb16s %>%
   filter(lb=='Lactobacillaceae') %>% 
   group_by(Participant) %>% 
@@ -622,7 +625,8 @@ dfmiss <- dfotutbITS %>%
   filter(lb=='Other') %>% 
   mutate(Abundance = 1)
 
-dfotutbITS %>% rio::export(file = 'Figure2B2_data.xlsx')
+dfotutbITS %>% 
+  rio::export(file = 'Figure2C_data.xlsx')
 
 g2C <- dfotutbITS %>% 
   ggplot(data = ., aes(day,Abundance, fill = lb)) + 
@@ -732,7 +736,7 @@ tidyall <- function(fit, data) {
   )
 }
 
-pc <- 1e-5
+pc <- 1e-4
 
 tb16s <- phyX %>%
   subset_samples(!is.na(Sample.ID)) %>%
@@ -825,9 +829,11 @@ dfplot <- bind_rows(mME %>% mutate(omics = 'ME-NMR') %>%
   filter(str_detect(term,'day'))  %>% 
   filter(!is.na(estimate)) %>% 
   filter(parse_number(term)==2) %>% 
-  mutate(omics = factor(omics, levels = c('ME-NMR','ME-16s','ME-ITS'))) 
+  mutate(omics = factor(omics, levels = c('ME-NMR','ME-16s','ME-ITS')))  %>% 
+  dplyr::select(omics,met,category, ta3,	ta4,	ta5,	ta6,	ta7,OTU,lb,estimate,std.error,p.value) 
 
-dfplot %>% rio::export(file = 'Figure3BC_data.xlsx')
+dfplot %>% 
+  rio::export(file = 'Figure3BC_data.xlsx')
 
 g_box <- dfplot %>% 
   ggplot(data =., aes(estimate, fill = omics)) + 
@@ -978,7 +984,7 @@ brks <- c(0,0.33,0.67,1.00)
 dfSIMPLEX <- tbseq %>% 
   dplyr::select(omics,group,relvr) %>% 
   spread(group,relvr) %>% 
-  left_join(bind_rows(bsum16s,bsumITS), by = 'ta5') %>% 
+  left_join(bind_rows(bsum16s,bsumITS), by = c('ta3','ta4','ta5')) %>% 
   bind_rows(
     tbME %>% filter(!str_detect(met,'PC')) %>% 
       dplyr::select(omics,group,relvr) %>% 

@@ -505,6 +505,7 @@ resDEMO %>%
 resDEMO %>% 
   filter(term=='Model' | term=='val') %>% 
   filter(!str_detect(omics,'sqrt')) %>% 
+  dplyr::select(-p.value) %>% 
   rio::export(file = 'Figure4A_data.xlsx')
 
 Fig4A <- resDEMO %>% 
@@ -529,7 +530,7 @@ ggsave(filename = 'FIG4_betadiv.pdf',  plot = Fig4A,width = 6,height = 5.2)
 ####  Statbility of results 
 
 ```{r}
-resDEMO %>% mutate(analysis = 'original') %>% bind_rows(resDEMO_stab) %>% 
+gdemostab <- resDEMO %>% mutate(analysis = 'original') %>% bind_rows(resDEMO_stab) %>% 
   mutate(pv = myround2(p.value2), 
          pv2 = gtools::stars.pval(p.value2)) %>% 
   filter(term=='Model') %>% 
@@ -548,6 +549,9 @@ resDEMO %>% mutate(analysis = 'original') %>% bind_rows(resDEMO_stab) %>%
   theme(legend.position = 'top') + 
   facet_grid(.~omics)
   xlab(NULL)
+gdemostab
+
+gdemostab %>% ggsave(plot = ., 'SF5.pdf',height = 5, width = 9)
 ```
 
 ### Examples 
@@ -569,8 +573,8 @@ dfsel2 <- MEconc_newlong %>%
   filter(str_detect(met,'trimethylamine')) %>% 
   dplyr::select(met,Participant,Nicotine,Cycle,`Cycle day`,logy)
   
-dfsel1 %>% rio::export(file = 'Figure4B1_data.xlsx')
-dfsel2 %>% rio::export(file = 'Figure4B2_data.xlsx')
+dfsel1 %>% arrange(met,Participant,Cycle) %>% rio::export(file = 'Figure4B1_data.xlsx')
+dfsel2 %>% arrange(met,Participant,Cycle) %>% rio::export(file = 'Figure4B2_data.xlsx')
 
 g1 <- MEconc_newlong %>% 
   filter(str_detect(met,'unk29-asparagine') | 

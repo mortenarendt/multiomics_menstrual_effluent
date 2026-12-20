@@ -658,7 +658,7 @@ dffdr <- DFprob %>%
   arrange(x) %>% 
   slice(1)
 
-DFprob %>% 
+gnulldistr <- DFprob %>% 
   group_by(method) %>% 
   gather(m,p,cdf,uncondp) %>% 
   mutate(m = m %>% factor(labels = c('Empirical','GPDestimate'))) %>% 
@@ -666,8 +666,11 @@ DFprob %>%
   geom_line(size = 2) + 
   facet_wrap(~method) + 
   geom_vline(data = dffdr, aes(xintercept = x)) +
-  xlab('R2') + theme(legend.position = 'bottom')
-
+  xlab('R2') + 
+  theme_bw() + 
+  theme(legend.position = 'bottom') 
+gnulldistr
+gnulldistr %>% ggsave(plot = .,'SF7.pdf', height = 5,width = 9)
 ```
 
 ### Per metabolite - CV predictive perormance.
@@ -730,7 +733,11 @@ df_r2 <- MLstat %>%
   group_by(lb) %>% 
   mutate(nn = n()) %>% 
   ungroup %>% 
-  mutate(lb = lb %>% factor(levels = dd$lb,labels = dd$lb2)) 
+  mutate(lb = lb %>% factor(levels = dd$lb,labels = dd$lb2)) %>% 
+  dplyr::select(metabolite,lb,nn,method,ncomp,stat,x,rmse0,Rsquared)
+
+df_r2 %>% rio::export(file = 'Figure6_data.xlsx')
+
 g_r2 <- df_r2 %>% 
   ggplot(data= ., aes(lb,Rsquared, fill = method)) + 
   geom_hline(yintercept = 0, color = 'grey40') + 

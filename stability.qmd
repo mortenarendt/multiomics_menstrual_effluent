@@ -201,13 +201,15 @@ dfmeta %>%
 Inference as table
 
 ```{r}
-tb_sens <- dfmeta_sens %>% 
+tb_sens0 <- dfmeta_sens %>% 
   group_by(omics,demo,type) %>% 
   do(lm(data = ., mnd~val) %>% anova %>% tidy) %>% 
   group_by(demo,omics,type) %>%
   mutate(relssq = sumsq / sum(sumsq), nindiv = sum(df)+1) %>% 
-  filter(term=='val') %>% 
-  mutate(R2_pv = paste('(n = ',nindiv,' R2 = ',round(100*relssq,1),'%, p = ',round(p.value,3),')', sep = '')) %>% 
+  filter(term=='val') 
+
+tb_sens <-  tb_sens0 %>% 
+  mutate(R2_pv = paste('(n = ',nindiv,', R2 = ',round(100*relssq,1),'%, p = ',round(p.value,3),')', sep = '')) %>% 
   dplyr::select(omics,demo,type,R2_pv) %>% 
   spread(type,R2_pv)
   
@@ -227,7 +229,8 @@ dfmeta %>%
 dfmeta %>% filter(demo=='Diet') %>% 
   mutate(Diet = val) %>% 
   dplyr::select(omics,Participant,Diet,mnd) %>% 
-  rio::export('Figure5_data.xlsx')
+  arrange(Participant,omics) %>% 
+  rio::export('Figure5AB_data.xlsx')
 
 FIG3c <- dfmeta %>%
   filter(demo=='Diet') %>% 
@@ -242,6 +245,22 @@ FIG3c <- dfmeta %>%
   ylab('Mean within participant distance') + xlab('Diet') + 
   ggpubr::stat_compare_means(method = 'anova') + 
   facet_grid(.~omics)
+
+dfmeta %>% 
+  ungroup %>% 
+  group_by(omics,demo) %>% 
+  do(lm(data = ., mnd~val) %>% anova %>% tidy) %>% 
+  group_by(demo,omics) %>%
+  mutate(relssq = sumsq / sum(sumsq)) %>% 
+  filter(term=='val') %>% 
+  mutate(type = 'all') %>% 
+  right_join(tb_sens0 %>% 
+  dplyr::select(omics,demo,type,relssq) %>% 
+  spread(type,relssq), by = c('omics','demo')) %>% 
+  gather(sens,relssq_sens,`4 samples per indiv`,`8 samples per indiv`) %>% 
+  ggplot(data = ., aes(relssq,relssq_sens, color = demo)) + 
+  geom_point() + coord_equal() + geom_abline() + facet_wrap(~omics)
+
 ```
 
 ### Overall stability per women - across omics modalities
@@ -259,3 +278,50 @@ FIG5
 
 ggsave(filename = 'FIG5_betastab.pdf', plot = FIG5, height = 5,width = 8)
 ```
+
+### Comparison of repeatability of ME and PB
+
+```{r}
+tbPB <- PBconc_newlong %>% 
+  mutate(metabolitefoundinboth = `Metabolite also found in ME (1=Yes, 0 = No)`) %>% 
+  group_by(met,Participant) %>% 
+  mutate(n  = n()) %>% 
+  filter(n>1) %>% 
+  group_by(met) %>% 
+  mutate(logy = scale(logy)) %>% 
+  group_by(met, category, SigMa_class, metabolitefoundinboth) %>% 
+  do(lmer(data = ., logy~(1|Participant)) %>% tidy) %>% 
+  mutate(type = 'PB-NMR')
+
+tbME <- MEconc_newlong %>% 
+  filter(!is.na(`Cycle day`)) %>% 
+  mutate(metabolitefoundinboth = `Metabolite also found in PB (1=Yes, 0 = No)`) %>% 
+  group_by(met) %>% 
+  mutate(logy = residuals(lm(logy~factor(`Cycle day`)))) %>% 
+  group_by(met,Participant,Cycle) %>% 
+  arrange(`Cycle day`) %>% 
+  slice(1) %>% 
+  ungroup() %>% 
+  group_by(met,Participant) %>% 
+  mutate(n  = n()) %>% 
+  filter(n>1) %>% 
+  group_by(met) %>% 
+  mutate(logy = scale(logy)) %>% 
+  # filter(met=='2-hydroxybutyric acid') %>% 
+  group_by(met, category, SigMa_class,metabolitefoundinboth) %>% 
+  do(lmer(data = ., logy ~ (1|Participant)) %>% tidy) %>% 
+  mutate(type = 'ME-NMR')
+
+tbPBME <- bind_rows(tbPB,tbME) %>% 
+  filter(effect=='ran_pars') %>% 
+  filter(group == 'Participant')
+
+tbPBME %>% 
+  ggplot(data = ., aes(type,estimate)) + 
+  geom_boxplot() + 
+  geom_jitter() + 
+  ggpubr::stat_compare_means()
+
+
+```
+
